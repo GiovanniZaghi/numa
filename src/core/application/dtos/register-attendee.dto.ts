@@ -7,6 +7,11 @@ const checkbox = z
 
 export const registerAttendeeSchema = z.object({
   eventSlug: z.string().min(1),
+  sessionId: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || null),
   fullName: z.string().trim().min(5, "Informe seu nome completo.").max(120),
   whatsapp: z.string().trim().min(10, "Informe um WhatsApp com DDD.").max(20),
   emergencyContact: z

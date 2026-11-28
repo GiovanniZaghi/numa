@@ -1,3 +1,4 @@
+import { DomainError } from "../errors";
 import type { Money } from "../value-objects/money";
 import type { Phone } from "../value-objects/phone";
 
@@ -52,6 +53,21 @@ export interface Highlight {
   readonly description: string;
 }
 
+/** Turma com horário e vagas próprias (ex.: treino em grupos pequenos). */
+export interface EventSession {
+  readonly id: string;
+  readonly label: string;
+  readonly startsAt: Date;
+  readonly endsAt: Date;
+  readonly capacity: number;
+}
+
+/** Recado específico da edição, exibido junto ao manifesto. */
+export interface EventNote {
+  readonly label: string;
+  readonly text: string;
+}
+
 export interface PaymentInfo {
   readonly method: "pix";
   readonly key: string | null;
@@ -67,15 +83,21 @@ export interface Event {
   readonly name: string;
   /** Nome da edição exibido junto ao logo (ex.: "Edição Hyrox"). */
   readonly edition?: string;
+  /** Emoji que representa o evento no calendário. */
+  readonly emoji?: string;
   readonly organizer: string;
   readonly tagline: string;
   readonly startsAt: Date;
   /** null quando o evento não tem horário de término definido. */
   readonly endsAt: Date | null;
+  /** Horário ainda não definido: o site mostra só a data. */
+  readonly timeToBeConfirmed?: boolean;
   readonly location: EventLocation;
   readonly price: Money;
-  /** Total de vagas; depois disso as inscrições vão para a fila de espera. */
-  readonly capacity: number;
+  /** Total de vagas (null = sem limite); depois disso as inscrições vão para a fila de espera. */
+  readonly capacity: number | null;
+  /** Com turmas, cada uma tem seu limite de vagas e a participante escolhe a dela. */
+  readonly sessions?: readonly EventSession[];
   /** Texto dos botões de inscrição (padrão: "Garantir minha vaga"). */
   readonly ctaLabel?: string;
   readonly payment: PaymentInfo;
@@ -83,7 +105,9 @@ export interface Event {
   readonly cancellationWindowHours: number;
   readonly manifesto: string;
   /** Recado específico da edição, exibido junto ao manifesto (ex.: "esta edição é mista"). */
-  readonly manifestoNote?: string;
+  readonly manifestoNote?: EventNote;
+  /** Título da seção "O que vai rolar". */
+  readonly highlightsTitle?: { readonly lead: string; readonly emphasis: string };
   readonly pillars: readonly Pillar[];
   readonly highlights: readonly Highlight[];
   readonly schedule: readonly ScheduleItem[];
@@ -107,4 +131,20 @@ export function shortLocation({ venueName, city }: EventLocation): string {
 
 export function isRegistrationOpen(event: Event, now: Date = new Date()): boolean {
   return now < event.startsAt;
+}
+
+export function isFree(event: Pick<Event, "price">): boolean {
+  return event.price.amountInCents === 0;
+}
+
+/**
+ * Turma escolhida na inscrição. Eventos sem turmas ignoram a escolha;
+ * nos que têm turmas, ela é obrigatória.
+ */
+export function resolveSession(event: Event, sessionId: string | null | undefined): EventSession | null {
+  const sessions = event.sessions ?? [];
+  if (sessions.length === 0) return null;
+  const session = sessions.find((s) => s.id === sessionId);
+  if (!session) throw new DomainError("Escolha uma turma.", "sessionId");
+  return session;
 }

@@ -2,7 +2,8 @@ import type {
   PaidRegistrationsReport,
   PaidRegistrationsReportRenderer,
 } from "@/core/application/ports/report-renderer";
-import { registrationProtocol } from "@/core/domain/entities/registration";
+import { isFree } from "@/core/domain/entities/event";
+import { registrationProtocol, type Registration } from "@/core/domain/entities/registration";
 import { formatPhone } from "@/core/domain/value-objects/phone";
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
@@ -27,6 +28,10 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
     const pageWidth = doc.internal.pageSize.getWidth();
     const margin = 14;
+    // Evento gratuito: lista de todas com vaga, sem coluna de pagamento.
+    const free = isFree(event);
+    const sessions = event.sessions ?? [];
+    const sessionLabel = (r: Registration) => sessions.find((s) => s.id === r.sessionId)?.label ?? "—";
 
     // Cabeçalho
     doc.setFillColor(...MAGENTA);
@@ -34,7 +39,7 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
-    doc.text(`${event.name} · Inscrições pagas`, margin, 13);
+    doc.text(`${event.name} · ${free ? "Lista de inscrições" : "Inscrições pagas"}`, margin, 13);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     doc.text(
@@ -47,7 +52,8 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
     doc.setTextColor(...INK);
     doc.setFontSize(11);
     doc.setFont("helvetica", "bold");
-    doc.text(`${registrations.length} ${registrations.length === 1 ? "inscrição paga" : "inscrições pagas"}`, margin, 36);
+    const noun = registrations.length === 1 ? "inscrição" : "inscrições";
+    doc.text(`${registrations.length} ${free ? noun : `${noun} ${registrations.length === 1 ? "paga" : "pagas"}`}`, margin, 36);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...MUTED);
     doc.setFontSize(9);
@@ -56,15 +62,27 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
     autoTable(doc, {
       startY: 41,
       margin: { left: margin, right: margin, bottom: 16 },
-      head: [["#", "Nome completo", "WhatsApp", "Contato de emergência", "Protocolo", "Inscrição", "Pagamento"]],
+      head: [
+        [
+          "#",
+          "Nome completo",
+          "WhatsApp",
+          "Contato de emergência",
+          "Protocolo",
+          ...(sessions.length ? ["Turma"] : []),
+          "Inscrição",
+          ...(free ? [] : ["Pagamento"]),
+        ],
+      ],
       body: registrations.map((r, index) => [
         String(index + 1),
         r.fullName,
         formatPhone(r.whatsapp),
         r.emergencyContact,
         registrationProtocol(r),
+        ...(sessions.length ? [sessionLabel(r)] : []),
         dateTime(r.createdAt),
-        r.paidAt ? dateTime(r.paidAt) : "—",
+        ...(free ? [] : [r.paidAt ? dateTime(r.paidAt) : "—"]),
       ]),
       styles: { font: "helvetica", fontSize: 9, cellPadding: 2.5, textColor: INK, lineColor: [235, 220, 228] },
       headStyles: { fillColor: INK, textColor: 255, fontStyle: "bold" },
@@ -76,6 +94,7 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
         4: { cellWidth: 24, font: "courier" },
         5: { cellWidth: 34 },
         6: { cellWidth: 34 },
+        7: { cellWidth: 34 },
       },
       didDrawPage: () => {
         const page = doc.getCurrentPageInfo().pageNumber;
@@ -89,7 +108,7 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
     if (registrations.length === 0) {
       doc.setFontSize(11);
       doc.setTextColor(...MUTED);
-      doc.text("Nenhuma inscrição marcada como paga até o momento.", margin, 60);
+      doc.text(free ? "Nenhuma inscrição até o momento." : "Nenhuma inscrição marcada como paga até o momento.", margin, 60);
     }
 
     return new Uint8Array(doc.output("arraybuffer"));

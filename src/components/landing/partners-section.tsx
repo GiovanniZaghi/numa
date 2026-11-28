@@ -26,8 +26,8 @@ export function PartnersSection({ event }: { event: Event }) {
           <SectionHeading
             align="center"
             eyebrow="Rede de apoio"
-            title="Marcas que constroem a tarde com a gente"
-            description="Parceiras incríveis que cuidam de cada detalhe: das flores ao brunch, da decoração aos mimos."
+            title="Marcas que constroem o encontro com a gente"
+            description="Parceiras incríveis que caminham com a Numa e cuidam de cada detalhe."
           />
         </Reveal>
       </Container>

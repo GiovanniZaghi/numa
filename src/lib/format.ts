@@ -1,3 +1,4 @@
+import type { Event } from "@/core/domain/entities/event";
 import type { Money } from "@/core/domain/value-objects/money";
 
 const TIME_ZONE = "America/Sao_Paulo";
@@ -55,4 +56,24 @@ export function formatShortDate(date: Date): string {
   }).formatToParts(date);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("day")}.${get("month")}`;
+}
+
+/** "R$ 20,00" ou "Gratuito". */
+export function formatPrice(price: Money): string {
+  return price.amountInCents === 0 ? "Gratuito" : formatMoney(price);
+}
+
+/** Horário do evento, ou aviso de que ainda será confirmado. */
+export function formatEventTime(event: Pick<Event, "startsAt" | "endsAt" | "timeToBeConfirmed">): string {
+  return event.timeToBeConfirmed ? "Horário a confirmar" : formatTimeRange(event.startsAt, event.endsAt);
+}
+
+/** "sáb" */
+export function formatWeekdayShort(date: Date): string {
+  return new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: TIME_ZONE }).format(date).replace(".", "");
+}
+
+/** Dia do mês no fuso do evento. */
+export function dayOfMonth(date: Date): number {
+  return Number(new Intl.DateTimeFormat("pt-BR", { day: "numeric", timeZone: TIME_ZONE }).format(date));
 }

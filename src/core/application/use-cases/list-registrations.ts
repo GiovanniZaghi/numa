@@ -12,7 +12,8 @@ import { GetEventUseCase } from "./get-event";
 export interface ListRegistrationsOutput {
   registrations: Registration[];
   counts: RegistrationCounts;
-  capacity: number;
+  /** null = sem limite de vagas. */
+  capacity: number | null;
   /** Valor já recebido (inscrições pagas x preço do evento). */
   revenue: Money;
 }

@@ -38,7 +38,7 @@ export async function deleteRegistrationAction(registrationId: string): Promise<
     await container.deleteRegistration.execute(registrationId);
     revalidatePath("/dashboard");
     // A vaga liberada muda a landing (pode sair do modo fila de espera).
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     return { ok: true };
   } catch (error) {
     if (error instanceof DomainError) return { ok: false, error: error.message };

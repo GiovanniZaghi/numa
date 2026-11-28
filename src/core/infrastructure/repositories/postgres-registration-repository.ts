@@ -14,6 +14,7 @@ function toEntity(row: RegistrationRow): Registration {
   return {
     id: row.id,
     eventSlug: row.eventSlug,
+    sessionId: row.sessionId,
     fullName: row.fullName,
     whatsapp: row.whatsapp as Phone,
     emergencyContact: row.emergencyContact,
@@ -30,6 +31,7 @@ function toRow(registration: Registration) {
   return {
     id: registration.id,
     eventSlug: registration.eventSlug,
+    sessionId: registration.sessionId,
     fullName: registration.fullName,
     whatsapp: registration.whatsapp,
     emergencyContact: registration.emergencyContact,
@@ -45,15 +47,21 @@ function toRow(registration: Registration) {
 export class PostgresRegistrationRepository implements RegistrationRepository {
   constructor(private readonly db: () => Database) {}
 
-  async saveWithinCapacity(draft: Registration, capacity: number): Promise<CapacityReservation> {
+  async saveWithinCapacity(draft: Registration, capacity: number | null): Promise<CapacityReservation> {
+    // Com turma, vagas e fila são contadas só dentro dela.
+    const scope = draft.sessionId
+      ? and(eq(registrations.eventSlug, draft.eventSlug), eq(registrations.sessionId, draft.sessionId))
+      : eq(registrations.eventSlug, draft.eventSlug);
+    const lockKey = draft.sessionId ? `${draft.eventSlug}:${draft.sessionId}` : draft.eventSlug;
+
     return this.db().transaction(async (tx) => {
-      // Serializa as inscrições do mesmo evento: a contagem abaixo não muda até o commit.
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${draft.eventSlug}))`);
+      // Serializa as inscrições do mesmo evento/turma: a contagem abaixo não muda até o commit.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${lockKey}))`);
 
       const [{ confirmed }] = await tx
         .select({ confirmed: count() })
         .from(registrations)
-        .where(and(eq(registrations.eventSlug, draft.eventSlug), eq(registrations.waitlisted, false)));
+        .where(and(scope, eq(registrations.waitlisted, false)));
 
       const registration: Registration = { ...draft, waitlisted: shouldWaitlist(confirmed, capacity) };
       await tx.insert(registrations).values(toRow(registration));
@@ -63,7 +71,7 @@ export class PostgresRegistrationRepository implements RegistrationRepository {
       const [{ position }] = await tx
         .select({ position: count() })
         .from(registrations)
-        .where(and(eq(registrations.eventSlug, draft.eventSlug), eq(registrations.waitlisted, true)));
+        .where(and(scope, eq(registrations.waitlisted, true)));
       return { registration, waitlistPosition: position };
     });
   }
@@ -87,6 +95,7 @@ export class PostgresRegistrationRepository implements RegistrationRepository {
 
   async list({ eventSlug, status = "all", search }: RegistrationQuery): Promise<Registration[]> {
     const filters: SQL[] = [eq(registrations.eventSlug, eventSlug)];
+    if (status === "confirmed") filters.push(eq(registrations.waitlisted, false));
     if (status === "paid") filters.push(eq(registrations.paid, true));
     if (status === "pending") filters.push(eq(registrations.paid, false), eq(registrations.waitlisted, false));
     if (status === "waitlist") filters.push(eq(registrations.waitlisted, true));
@@ -113,17 +122,34 @@ export class PostgresRegistrationRepository implements RegistrationRepository {
 
   async count(eventSlug: string): Promise<RegistrationCounts> {
     const rows = await this.db()
-      .select({ paid: registrations.paid, waitlisted: registrations.waitlisted, total: count() })
+      .select({
+        sessionId: registrations.sessionId,
+        paid: registrations.paid,
+        waitlisted: registrations.waitlisted,
+        total: count(),
+      })
       .from(registrations)
       .where(eq(registrations.eventSlug, eventSlug))
-      .groupBy(registrations.paid, registrations.waitlisted);
+      .groupBy(registrations.sessionId, registrations.paid, registrations.waitlisted);
 
     const sum = (predicate: (r: (typeof rows)[number]) => boolean) =>
       rows.filter(predicate).reduce((acc, r) => acc + r.total, 0);
 
+    const confirmedBySession: Record<string, number> = {};
+    for (const r of rows) {
+      if (r.sessionId && !r.waitlisted) confirmedBySession[r.sessionId] = (confirmedBySession[r.sessionId] ?? 0) + r.total;
+    }
+
     const waitlisted = sum((r) => r.waitlisted);
     const paid = sum((r) => r.paid);
     const pending = sum((r) => !r.paid && !r.waitlisted);
-    return { total: sum(() => true), confirmed: sum((r) => !r.waitlisted), paid, pending, waitlisted };
+    return {
+      total: sum(() => true),
+      confirmed: sum((r) => !r.waitlisted),
+      paid,
+      pending,
+      waitlisted,
+      confirmedBySession,
+    };
   }
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "registrations" ADD COLUMN "session_id" text;

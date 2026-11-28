@@ -1,7 +1,7 @@
 import type { Registration } from "@/core/domain/entities/registration";
 
-/** paid/pending consideram só quem tem vaga; waitlist é a fila de espera. */
-export type PaymentStatusFilter = "all" | "paid" | "pending" | "waitlist";
+/** confirmed/paid/pending consideram só quem tem vaga; waitlist é a fila de espera. */
+export type PaymentStatusFilter = "all" | "confirmed" | "paid" | "pending" | "waitlist";
 
 export interface RegistrationQuery {
   eventSlug: string;
@@ -18,6 +18,8 @@ export interface RegistrationCounts {
   paid: number;
   pending: number;
   waitlisted: number;
+  /** Vagas ocupadas por turma (id da turma → total). */
+  confirmedBySession: Record<string, number>;
 }
 
 export interface CapacityReservation {
@@ -29,9 +31,9 @@ export interface CapacityReservation {
 export interface RegistrationRepository {
   /**
    * Grava a inscrição decidindo, de forma atômica, se ela ocupa vaga ou vai para a fila
-   * (evita passar da capacidade com inscrições simultâneas).
+   * (evita passar da capacidade com inscrições simultâneas). Com turma, a capacidade é a da turma.
    */
-  saveWithinCapacity(registration: Registration, capacity: number): Promise<CapacityReservation>;
+  saveWithinCapacity(registration: Registration, capacity: number | null): Promise<CapacityReservation>;
   update(registration: Registration): Promise<void>;
   delete(id: string): Promise<void>;
   findById(id: string): Promise<Registration | null>;

@@ -1,4 +1,4 @@
-import { container, CURRENT_EVENT_SLUG } from "@/core/container";
+import { AGENDA_MONTH, container } from "@/core/container";
 import { EventNotFoundError } from "@/core/domain/errors";
 import { isAdmin } from "@/lib/session";
 import type { NextRequest } from "next/server";
@@ -9,7 +9,8 @@ export async function GET(request: NextRequest) {
     return new Response("Não autorizado", { status: 401 });
   }
 
-  const eventSlug = request.nextUrl.searchParams.get("event") || CURRENT_EVENT_SLUG;
+  const eventSlug =
+    request.nextUrl.searchParams.get("event") || (await container.getAgenda.execute(AGENDA_MONTH)).featured.slug;
 
   try {
     const report = await container.exportPaidRegistrations.execute(eventSlug);

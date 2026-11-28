@@ -7,6 +7,7 @@ import { DomainError } from "@/core/domain/errors";
 import { revalidatePath } from "next/cache";
 
 export type RegistrationField =
+  | "sessionId"
   | "fullName"
   | "whatsapp"
   | "emergencyContact"
@@ -35,6 +36,7 @@ export async function registerAttendeeAction(
 ): Promise<RegistrationActionState> {
   const raw = Object.fromEntries(formData) as Record<string, string>;
   const values = {
+    sessionId: raw.sessionId,
     fullName: raw.fullName,
     whatsapp: raw.whatsapp,
     emergencyContact: raw.emergencyContact,
@@ -54,8 +56,8 @@ export async function registerAttendeeAction(
 
   try {
     const result = await container.registerAttendee.execute(parsed.data);
-    // Atualiza a landing (vagas restantes / modo fila de espera).
-    revalidatePath("/");
+    // Atualiza as páginas da landing (vagas restantes / modo fila de espera).
+    revalidatePath("/", "layout");
     return {
       status: "success",
       protocol: registrationProtocol({ id: result.registrationId }),

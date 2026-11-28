@@ -11,7 +11,13 @@ function duplicatedWhatsapps(registrations: readonly Registration[]): Set<string
   return new Set([...seen].filter(([, total]) => total > 1).map(([whatsapp]) => whatsapp));
 }
 
-export function RegistrationsTable({ registrations }: { registrations: readonly Registration[] }) {
+interface RegistrationsTableProps {
+  registrations: readonly Registration[];
+  /** Nome de cada turma (vazio quando o evento não tem turmas). */
+  sessionLabels?: Readonly<Record<string, string>>;
+}
+
+export function RegistrationsTable({ registrations, sessionLabels = {} }: RegistrationsTableProps) {
   if (registrations.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-ink/15 bg-white px-6 py-16 text-center text-muted">
@@ -58,6 +64,11 @@ export function RegistrationsTable({ registrations }: { registrations: readonly 
                     )}
                   </p>
                   <p className="mt-0.5 font-mono text-xs text-muted">#{protocol}</p>
+                  {r.sessionId && (
+                    <p className="mt-1 inline-flex rounded-full bg-blush px-2 py-0.5 text-xs font-semibold text-magenta">
+                      {sessionLabels[r.sessionId] ?? r.sessionId}
+                    </p>
+                  )}
                 </td>
                 <td className="px-5 py-4 whitespace-nowrap">
                   <a

@@ -2,7 +2,8 @@ import { RegistrationsTable } from "@/components/dashboard/registrations-table";
 import { buttonVariants } from "@/components/ui/button";
 import type { PaymentStatusFilter } from "@/core/application/ports/registration-repository";
 import type { ListRegistrationsOutput } from "@/core/application/use-cases/list-registrations";
-import { container, CURRENT_EVENT_SLUG } from "@/core/container";
+import { AGENDA_MONTH, container } from "@/core/container";
+import { isFree } from "@/core/domain/entities/event";
 import { formatDayMonth, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -27,10 +28,12 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const status = parseStatus(params.status);
   const search = params.q?.trim() ?? "";
 
-  // Cada edição tem suas próprias inscrições; por padrão mostra a edição atual.
-  const events = await container.listEvents.execute();
-  const event = events.find((e) => e.slug === params.event) ?? events.find((e) => e.slug === CURRENT_EVENT_SLUG)!;
-  const isCurrent = event.slug === CURRENT_EVENT_SLUG;
+  // Cada evento tem suas próprias inscrições; por padrão mostra o evento em destaque na landing.
+  const [events, agenda] = await Promise.all([container.listEvents.execute(), container.getAgenda.execute(AGENDA_MONTH)]);
+  const currentSlug = agenda.featured.slug;
+  const event = events.find((e) => e.slug === params.event) ?? agenda.featured;
+  const isCurrent = event.slug === currentSlug;
+  const free = isFree(event);
 
   let data: ListRegistrationsOutput;
   try {
@@ -49,19 +52,26 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   }
 
   const { registrations, counts, capacity, revenue } = data;
-  const isFull = counts.confirmed >= capacity;
-  const stats = [
-    {
-      label: "Vagas ocupadas",
-      value: `${counts.confirmed}/${capacity}`,
-      hint: isFull ? "Esgotado" : `${capacity - counts.confirmed} restantes`,
-      accent: isFull ? "text-magenta" : undefined,
-    },
-    { label: "Pagas", value: counts.paid, accent: "text-emerald-700" },
-    { label: "Pendentes", value: counts.pending, accent: "text-amber-700" },
-    { label: "Fila de espera", value: counts.waitlisted, accent: "text-ink" },
-    { label: "Recebido", value: formatMoney(revenue), accent: "text-magenta" },
-  ];
+  const isFull = capacity !== null && counts.confirmed >= capacity;
+  const occupancy = {
+    label: capacity === null ? "Inscritas" : "Vagas ocupadas",
+    value: capacity === null ? counts.confirmed : `${counts.confirmed}/${capacity}`,
+    hint: capacity === null ? "Sem limite de vagas" : isFull ? "Esgotado" : `${capacity - counts.confirmed} restantes`,
+    accent: isFull ? "text-magenta" : undefined,
+  };
+  const waitlist = { label: "Fila de espera", value: counts.waitlisted, accent: "text-ink" };
+  // Evento gratuito não tem pagamento para acompanhar.
+  const stats: { label: string; value: string | number; hint?: string; accent?: string }[] = free
+    ? [occupancy, waitlist]
+    : [
+        occupancy,
+        { label: "Pagas", value: counts.paid, accent: "text-emerald-700" },
+        { label: "Pendentes", value: counts.pending, accent: "text-amber-700" },
+        waitlist,
+        { label: "Recebido", value: formatMoney(revenue), accent: "text-magenta" },
+      ];
+  const exportCount = free ? counts.confirmed : counts.paid;
+  const sessionLabels = Object.fromEntries((event.sessions ?? []).map((s) => [s.id, s.label]));
 
   const hrefFor = (next: PaymentStatusFilter) => {
     const query = new URLSearchParams();
@@ -81,7 +91,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             return (
               <Link
                 key={e.slug}
-                href={e.slug === CURRENT_EVENT_SLUG ? "/dashboard" : `/dashboard?event=${e.slug}`}
+                href={e.slug === currentSlug ? "/dashboard" : `/dashboard?event=${e.slug}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "rounded-2xl border px-4 py-2.5 text-left transition",
@@ -91,7 +101,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                 <span className="block text-sm font-semibold">{e.edition ?? e.name}</span>
                 <span className={cn("block text-xs", active ? "text-white/75" : "text-muted")}>
                   {formatDayMonth(e.startsAt)}
-                  {e.slug === CURRENT_EVENT_SLUG && " · atual"}
+                  {e.slug === currentSlug && " · atual"}
                 </span>
               </Link>
             );
@@ -106,14 +116,14 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         </div>
         <a
           href={`/dashboard/export?event=${event.slug}`}
-          className={buttonVariants({ className: counts.paid === 0 ? "pointer-events-none opacity-50" : undefined })}
-          aria-disabled={counts.paid === 0}
+          className={buttonVariants({ className: exportCount === 0 ? "pointer-events-none opacity-50" : undefined })}
+          aria-disabled={exportCount === 0}
         >
-          Exportar PDF das pagas ({counts.paid})
+          {free ? "Exportar lista em PDF" : "Exportar PDF das pagas"} ({exportCount})
         </a>
       </div>
 
-      <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <dl className={cn("grid grid-cols-2 gap-4", !free && "md:grid-cols-3 lg:grid-cols-5")}>
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-3xl border border-ink/8 bg-white p-5 shadow-sm">
             <dt className="text-xs font-bold tracking-widest text-muted uppercase">{stat.label}</dt>
@@ -156,7 +166,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         </form>
       </div>
 
-      <RegistrationsTable registrations={registrations} />
+      <RegistrationsTable registrations={registrations} sessionLabels={sessionLabels} />
     </div>
   );
 }

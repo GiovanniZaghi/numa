@@ -1,16 +1,17 @@
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { shortLocation, type Event } from "@/core/domain/entities/event";
-import { formatDayMonth, formatMoney, formatTimeRange } from "@/lib/format";
+import { formatDayMonth, formatEventTime, formatPrice } from "@/lib/format";
 import { Reveal } from "./reveal";
 
 /** Detalhes da edição: modalidade, atrações e números (valor, data, local). */
 export function HighlightsSection({ event }: { event: Event }) {
   if (event.highlights.length === 0) return null;
 
+  const title = event.highlightsTitle ?? { lead: "Movimento, comunidade e", emphasis: "boas conexões" };
   const facts = [
-    { label: "Valor", value: formatMoney(event.price) },
-    { label: "Quando", value: `${formatDayMonth(event.startsAt)} · ${formatTimeRange(event.startsAt, event.endsAt)}` },
+    { label: "Valor", value: formatPrice(event.price) },
+    { label: "Quando", value: `${formatDayMonth(event.startsAt)} · ${formatEventTime(event)}` },
     { label: "Onde", value: shortLocation(event.location) },
   ];
 
@@ -22,7 +23,7 @@ export function HighlightsSection({ event }: { event: Event }) {
             eyebrow="O que vai rolar"
             title={
               <>
-                Treino intenso, comunidade e <em className="font-normal text-magenta">muita adrenalina</em>
+                {title.lead} <em className="font-normal text-magenta">{title.emphasis}</em>
               </>
             }
           />

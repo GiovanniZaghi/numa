@@ -25,3 +25,8 @@ export const instagram = {
   handle: "@numa.club__",
   username: "numa.club__",
 } as const;
+
+/** Página do evento; com inscrições abertas, já cai direto no formulário. */
+export function eventHref(event: Pick<Event, "slug">, registrationOpen: boolean): string {
+  return `/eventos/${event.slug}${registrationOpen ? registrationAnchor : ""}`;
+}

@@ -24,11 +24,14 @@ export const numaHyrox: Omit<Event, "payment" | "contact"> = {
   price: money(2000),
   capacity: 50,
   ctaLabel: "Garantir minha vaga 🏃‍♂️💨",
-  cancellationWindowHours: 48,
+  cancellationWindowHours: 24,
   // Manifesto é do clube, igual em todas as edições.
   manifesto: numaExperiencia.manifesto,
-  manifestoNote:
-    "Nesta edição o convite é para todo mundo: o aulão de Hyrox é misto, aberto para homens e mulheres. Traga quem treina com você!",
+  manifestoNote: {
+    label: "Edição mista",
+    text: "Nesta edição o convite é para todo mundo: o aulão de Hyrox é misto, aberto para homens e mulheres. Traga quem treina com você!",
+  },
+  highlightsTitle: { lead: "Treino intenso, comunidade e", emphasis: "muita adrenalina" },
   pillars: [
     {
       title: "Hyrox",
@@ -86,7 +89,7 @@ export const numaHyrox: Omit<Event, "payment" | "contact"> = {
     {
       question: "Posso transferir minha vaga?",
       answer:
-        "Sim. Transferências ou cancelamentos devem ser comunicados com até 48 horas de antecedência do início do evento.",
+        "Sim. Transferências ou cancelamentos devem ser comunicados com até 24 horas de antecedência do início do evento.",
     },
     {
       question: "Como confirmo minha inscrição?",

@@ -36,8 +36,8 @@ export function ManifestoSection({ event }: { event: Event }) {
               <p className="mt-8 flex gap-3 rounded-2xl border border-magenta/20 bg-white/80 p-5 text-base leading-relaxed text-ink shadow-sm backdrop-blur-sm">
                 <SparkleIcon className="mt-1 size-4 shrink-0 text-magenta" />
                 <span>
-                  <strong className="font-semibold text-magenta">Edição mista · </strong>
-                  {event.manifestoNote}
+                  <strong className="font-semibold text-magenta">{event.manifestoNote.label} · </strong>
+                  {event.manifestoNote.text}
                 </span>
               </p>
             )}

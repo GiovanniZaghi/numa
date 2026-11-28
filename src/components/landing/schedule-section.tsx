@@ -2,20 +2,27 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Event } from "@/core/domain/entities/event";
 import { formatHour } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 
 export function ScheduleSection({ event }: { event: Event }) {
   if (event.schedule.length === 0) return null;
+  const hasSessions = (event.sessions ?? []).length > 0;
 
   return (
-    <section id="cronograma" className="bg-blush py-24 md:py-32">
+    // Logo depois dos destaques (também rosa), usa o creme para separar as seções.
+    <section id="cronograma" className={cn("py-24 md:py-32", event.highlights.length > 0 ? "bg-cream" : "bg-blush")}>
       <Container className="grid gap-14 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Reveal>
             <SectionHeading
               eyebrow="Programação"
-              title="Uma tarde pensada do começo ao fim"
-              description="Movimento, criatividade, sabores e boas conversas, no ritmo certo para você aproveitar cada momento."
+              title={hasSessions ? "Escolha a sua turma" : "Uma tarde pensada do começo ao fim"}
+              description={
+                hasSessions
+                  ? "Turmas pequenas, com intervalo entre uma aula e outra para organização. Você escolhe o horário na inscrição."
+                  : "Movimento, criatividade, sabores e boas conversas, no ritmo certo para você aproveitar cada momento."
+              }
             />
             <p className="mt-10 text-6xl font-semibold text-magenta md:text-7xl">
               {formatHour(event.startsAt)}

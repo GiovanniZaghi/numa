@@ -1,8 +1,11 @@
 import type { EventRepository } from "@/core/application/ports/event-repository";
 import type { Event } from "@/core/domain/entities/event";
 import { createPhone } from "@/core/domain/value-objects/phone";
+import { hyroxDeNatal } from "../data/hyrox-de-natal";
+import { numaConfraNoParque } from "../data/numa-confra-no-parque";
 import { numaExperiencia } from "../data/numa-experiencia";
 import { numaHyrox } from "../data/numa-hyrox";
+import { treinaoHibrido } from "../data/treinao-hibrido";
 
 interface StaticEventRepositoryConfig {
   pixKey: string | null;
@@ -11,7 +14,7 @@ interface StaticEventRepositoryConfig {
 }
 
 /** Todas as edições ficam aqui: as antigas continuam disponíveis para o painel e os relatórios. */
-const editions = [numaHyrox, numaExperiencia];
+const editions = [hyroxDeNatal, numaConfraNoParque, treinaoHibrido, numaHyrox, numaExperiencia];
 
 export class StaticEventRepository implements EventRepository {
   private readonly events: ReadonlyMap<string, Event>;

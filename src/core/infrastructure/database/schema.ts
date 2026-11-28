@@ -5,6 +5,8 @@ export const registrations = pgTable(
   {
     id: uuid("id").primaryKey(),
     eventSlug: text("event_slug").notNull(),
+    /** Turma escolhida (só em eventos com turmas). */
+    sessionId: text("session_id"),
     fullName: text("full_name").notNull(),
     whatsapp: text("whatsapp").notNull(),
     emergencyContact: text("emergency_contact").notNull(),

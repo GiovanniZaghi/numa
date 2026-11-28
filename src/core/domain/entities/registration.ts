@@ -4,6 +4,8 @@ import { createPhone, type Phone } from "../value-objects/phone";
 export interface Registration {
   readonly id: string;
   readonly eventSlug: string;
+  /** Turma escolhida, quando o evento tem turmas. */
+  readonly sessionId: string | null;
   readonly fullName: string;
   readonly whatsapp: Phone;
   readonly emergencyContact: string;
@@ -19,6 +21,7 @@ export interface Registration {
 
 export interface CreateRegistrationProps {
   eventSlug: string;
+  sessionId?: string | null;
   fullName: string;
   whatsapp: string;
   emergencyContact: string;
@@ -47,6 +50,7 @@ export function createRegistration(
   return {
     id: deps.id,
     eventSlug: props.eventSlug,
+    sessionId: props.sessionId ?? null,
     fullName,
     whatsapp: createPhone(props.whatsapp, "whatsapp"),
     emergencyContact: props.emergencyContact.trim(),
@@ -59,9 +63,9 @@ export function createRegistration(
   };
 }
 
-/** Uma nova inscrição vai para a fila quando as vagas confirmadas já atingiram a capacidade. */
-export function shouldWaitlist(confirmedCount: number, capacity: number): boolean {
-  return confirmedCount >= capacity;
+/** Uma nova inscrição vai para a fila quando as vagas confirmadas já atingiram a capacidade (null = sem limite). */
+export function shouldWaitlist(confirmedCount: number, capacity: number | null): boolean {
+  return capacity !== null && confirmedCount >= capacity;
 }
 
 /** Marca ou desmarca o pagamento, registrando quando foi confirmado. */

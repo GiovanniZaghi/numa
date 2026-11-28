@@ -1,4 +1,4 @@
-import { isRegistrationOpen } from "@/core/domain/entities/event";
+import { isRegistrationOpen, resolveSession } from "@/core/domain/entities/event";
 import { createRegistration } from "@/core/domain/entities/registration";
 import { EventNotFoundError, RegistrationClosedError } from "@/core/domain/errors";
 import type { RegisterAttendeeDTO, RegisterAttendeeOutput } from "../dtos/register-attendee.dto";
@@ -23,8 +23,10 @@ export class RegisterAttendeeUseCase {
     const now = this.clock.now();
     if (!isRegistrationOpen(event, now)) throw new RegistrationClosedError();
 
-    const draft = createRegistration(input, { id: this.ids.next(), now });
-    const { registration, waitlistPosition } = await this.registrations.saveWithinCapacity(draft, event.capacity);
+    const session = resolveSession(event, input.sessionId);
+    const draft = createRegistration({ ...input, sessionId: session?.id ?? null }, { id: this.ids.next(), now });
+    const capacity = session ? session.capacity : event.capacity;
+    const { registration, waitlistPosition } = await this.registrations.saveWithinCapacity(draft, capacity);
 
     return {
       registrationId: registration.id,

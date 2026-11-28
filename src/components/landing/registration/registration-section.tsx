@@ -1,11 +1,10 @@
-import eventLogo from "@/assets/brand/numa-experiencia.png";
 import { Container } from "@/components/ui/container";
 import { CheckIcon, ClockIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { SectionHeading } from "@/components/ui/section-heading";
-import type { Event } from "@/core/domain/entities/event";
+import type { EventAvailability } from "@/core/application/use-cases/get-event-availability";
+import { isFree, type Event } from "@/core/domain/entities/event";
 import { formatPhone } from "@/core/domain/value-objects/phone";
-import { formatMoney } from "@/lib/format";
-import Image from "next/image";
+import { formatPrice } from "@/lib/format";
 import { Reveal } from "../reveal";
 import { PixKey } from "./pix-key";
 import { RegistrationForm } from "./registration-form";
@@ -14,7 +13,22 @@ const steps = ["Preencha seus dados", "Faça o Pix", "Envie o comprovante no Wha
 
 const labelClass = "mb-3 text-xs font-semibold tracking-[0.25em] text-white/60 uppercase";
 
-export function RegistrationSection({ event, isFull = false }: { event: Event; isFull?: boolean }) {
+interface RegistrationSectionProps {
+  event: Event;
+  availability: EventAvailability;
+  /** false depois do início do evento: o formulário dá lugar ao aviso de encerramento. */
+  open: boolean;
+}
+
+export function RegistrationSection({ event, availability, open }: RegistrationSectionProps) {
+  const { isFull } = availability;
+  const free = isFree(event);
+  const sessions = (event.sessions ?? []).map((session) => ({
+    id: session.id,
+    label: session.label,
+    isFull: availability.sessions.find((s) => s.sessionId === session.id)?.isFull ?? false,
+  }));
+
   return (
     <section id="inscricao" className="relative isolate overflow-hidden bg-magenta-ink py-24 text-white md:py-32">
       <div aria-hidden className="absolute inset-0 -z-10 bg-dots opacity-50" />
@@ -25,18 +39,19 @@ export function RegistrationSection({ event, isFull = false }: { event: Event; i
         <Reveal>
           <SectionHeading
             tone="light"
-            eyebrow={isFull ? "Vagas esgotadas" : "Inscrições abertas"}
+            eyebrow={!open ? "Inscrições encerradas" : isFull ? "Vagas esgotadas" : "Inscrições abertas"}
             title={
               <>
-                {isFull ? "Entre na fila de espera da" : "Garanta sua vaga na"}
-                {/* Logo do evento no lugar do nome, para manter a tipografia da marca */}
-                <Image src={eventLogo} alt={event.name} sizes="320px" className="mt-4 block h-auto w-full max-w-[320px]" />
+                {!open ? "Obrigada a todas que vieram ao" : isFull ? "Entre na fila de espera do" : "Garanta sua vaga no"}
+                <span className="mt-3 block text-5xl md:text-6xl">
+                  {event.name} {event.emoji}
+                </span>
                 {event.edition && <span className="mt-3 block text-2xl md:text-3xl">{event.edition}</span>}
               </>
             }
           />
 
-          {isFull && (
+          {open && isFull && (
             <div className="mt-8 flex gap-4 rounded-3xl border border-petal/30 bg-white/10 p-5 backdrop-blur-sm">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-petal/20 text-petal">
                 <ClockIcon className="size-6" />
@@ -45,15 +60,15 @@ export function RegistrationSection({ event, isFull = false }: { event: Event; i
                 <p className="font-semibold">As vagas foram preenchidas 💗</p>
                 <p className="mt-1 text-sm leading-relaxed text-white/75">
                   Mas ainda dá para participar: entre na fila de espera. Se alguma vaga abrir, chamamos pelo WhatsApp,
-                  por ordem de inscrição. Não é preciso pagar nada agora.
+                  por ordem de inscrição.{!free && " Não é preciso pagar nada agora."}
                 </p>
               </div>
             </div>
           )}
 
           <div className="mt-10 flex items-baseline gap-3">
-            <span className="text-6xl font-semibold md:text-7xl">{formatMoney(event.price)}</span>
-            <span className="text-sm text-white/60">por pessoa</span>
+            <span className="text-6xl font-semibold md:text-7xl">{formatPrice(event.price)}</span>
+            {!free && <span className="text-sm text-white/60">por pessoa</span>}
           </div>
 
           <ul className="mt-8 space-y-3">
@@ -70,16 +85,27 @@ export function RegistrationSection({ event, isFull = false }: { event: Event; i
 
         <Reveal delay={150}>
           <div className="rounded-[2.5rem] bg-cream p-6 text-ink shadow-2xl shadow-black/30 sm:p-10">
-            <RegistrationForm
-              eventSlug={event.slug}
-              cancellationWindowHours={event.cancellationWindowHours}
-              waitlistMode={isFull}
-            />
+            {open ? (
+              <RegistrationForm
+                eventSlug={event.slug}
+                cancellationWindowHours={event.cancellationWindowHours}
+                waitlistMode={isFull}
+                free={free}
+                sessions={sessions}
+              />
+            ) : (
+              <div className="py-10 text-center">
+                <h3 className="text-3xl font-semibold">Inscrições encerradas</h3>
+                <p className="mx-auto mt-3 max-w-sm leading-relaxed text-muted">
+                  Este evento já aconteceu. Veja os próximos encontros da agenda no topo da página. 💗
+                </p>
+              </div>
+            )}
           </div>
         </Reveal>
 
-        {/* Faixa 2: como concluir a inscrição (Pix). Some quando as vagas esgotam. */}
-        {!isFull && <PaymentInstructions event={event} />}
+        {/* Faixa 2: como concluir a inscrição (Pix). Some quando as vagas esgotam e em eventos gratuitos. */}
+        {open && !isFull && !free && <PaymentInstructions event={event} />}
       </Container>
     </section>
   );

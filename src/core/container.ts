@@ -1,6 +1,7 @@
 import "server-only";
 import { DeleteRegistrationUseCase } from "./application/use-cases/delete-registration";
 import { ExportPaidRegistrationsUseCase } from "./application/use-cases/export-paid-registrations";
+import { GetAgendaUseCase } from "./application/use-cases/get-agenda";
 import { GetEventUseCase } from "./application/use-cases/get-event";
 import { GetEventAvailabilityUseCase } from "./application/use-cases/get-event-availability";
 import { ListEventsUseCase } from "./application/use-cases/list-events";
@@ -27,6 +28,7 @@ const confirmationChannel = new WhatsAppConfirmationChannel(env.WHATSAPP_NUMBER 
 
 export const container = {
   getEvent: new GetEventUseCase(eventRepository),
+  getAgenda: new GetAgendaUseCase(eventRepository, clock),
   listEvents: new ListEventsUseCase(eventRepository),
   registerAttendee: new RegisterAttendeeUseCase(
     eventRepository,
@@ -47,5 +49,5 @@ export const container = {
   ),
 };
 
-/** Evento atual da landing page e do painel. */
-export const CURRENT_EVENT_SLUG = "numa-hyrox";
+/** Mês exibido no calendário da landing page. O evento em destaque (landing e painel) sai dele. */
+export const AGENDA_MONTH = { year: 2026, month: 12 } as const;

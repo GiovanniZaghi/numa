@@ -6,7 +6,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { CheckIcon, ClockIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { useActionState, useEffect, type FormEvent } from "react";
+import { cn } from "@/lib/utils";
+import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 const initialState: RegistrationActionState = { status: "idle" };
@@ -28,17 +29,38 @@ interface RegistrationFormProps {
   cancellationWindowHours: number;
   /** Vagas esgotadas: o formulário vira inscrição na fila de espera. */
   waitlistMode?: boolean;
+  /** Evento gratuito: sem Pix nem comprovante. */
+  free?: boolean;
+  /** Turmas para escolher (vazio quando o evento não tem turmas). */
+  sessions?: readonly SessionOption[];
 }
 
-export function RegistrationForm({ eventSlug, cancellationWindowHours, waitlistMode = false }: RegistrationFormProps) {
+export interface SessionOption {
+  id: string;
+  label: string;
+  isFull: boolean;
+}
+
+export function RegistrationForm({
+  eventSlug,
+  cancellationWindowHours,
+  waitlistMode = false,
+  free = false,
+  sessions = [],
+}: RegistrationFormProps) {
   const [state, formAction, pending] = useActionState(registerAttendeeAction, initialState);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  // Turma lotada: a inscrição nela vai para a fila de espera daquela turma.
+  const joiningWaitlist = waitlistMode || sessions.some((s) => s.id === sessionId && s.isFull);
 
   useEffect(() => {
     if (state.status === "error") toast.error(state.message);
     if (state.status === "success") {
-      toast.success(state.waitlisted ? "Você entrou na fila de espera!" : "Inscrição pré-confirmada!");
+      toast.success(
+        state.waitlisted ? "Você entrou na fila de espera!" : free ? "Inscrição confirmada!" : "Inscrição pré-confirmada!",
+      );
     }
-  }, [state]);
+  }, [state, free]);
 
   // O servidor é quem decide: mesmo com a página desatualizada, quem chegar depois da última vaga cai na fila.
   if (state.status === "success" && state.waitlisted) {
@@ -55,7 +77,7 @@ export function RegistrationForm({ eventSlug, cancellationWindowHours, waitlistM
         )}
         <p className="mt-3 max-w-sm leading-relaxed text-muted">
           As vagas estão esgotadas, mas se alguma abrir, avisamos você pelo WhatsApp, seguindo a ordem da fila.
-          <strong className="text-ink"> Não faça nenhum pagamento agora.</strong>
+          {!free && <strong className="text-ink"> Não faça nenhum pagamento agora.</strong>}
         </p>
         <p className="mt-4 rounded-full bg-blush px-4 py-1.5 text-xs font-bold tracking-widest text-magenta uppercase">
           Protocolo {state.protocol}
@@ -70,9 +92,11 @@ export function RegistrationForm({ eventSlug, cancellationWindowHours, waitlistM
         <span className="grid size-16 place-items-center rounded-full bg-magenta text-white shadow-lg shadow-magenta/30">
           <CheckIcon className="size-8" />
         </span>
-        <h3 className="mt-6 text-3xl font-semibold">Quase lá!</h3>
+        <h3 className="mt-6 text-3xl font-semibold">{free ? "Inscrição confirmada!" : "Quase lá!"}</h3>
         <p className="mt-3 max-w-sm leading-relaxed text-muted">
-          Seus dados foram registrados. Agora é só enviar o comprovante do Pix no WhatsApp para garantir sua vaga.
+          {free
+            ? "Seus dados foram registrados e sua vaga está garantida. Se quiser, confirme também pelo WhatsApp."
+            : "Seus dados foram registrados. Agora é só enviar o comprovante do Pix no WhatsApp para garantir sua vaga."}
         </p>
         <p className="mt-4 rounded-full bg-blush px-4 py-1.5 text-xs font-bold tracking-widest text-magenta uppercase">
           Protocolo {state.protocol}
@@ -84,7 +108,7 @@ export function RegistrationForm({ eventSlug, cancellationWindowHours, waitlistM
           className={buttonVariants({ size: "lg", className: "mt-8 w-full bg-[#1fa855] shadow-[#1fa855]/25 hover:bg-[#178a45]" })}
         >
           <WhatsAppIcon className="size-5" />
-          Enviar comprovante no WhatsApp
+          {free ? "Confirmar no WhatsApp" : "Enviar comprovante no WhatsApp"}
         </a>
       </div>
     );
@@ -98,6 +122,43 @@ export function RegistrationForm({ eventSlug, cancellationWindowHours, waitlistM
   return (
     <form action={formAction} noValidate className="space-y-5">
       <input type="hidden" name="eventSlug" value={eventSlug} />
+
+      {sessions.length > 0 && (
+        <fieldset aria-describedby={errors.sessionId ? "sessionId-error" : undefined}>
+          <legend className="mb-2 text-sm font-semibold">Escolha sua turma</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {sessions.map((session) => (
+              <label
+                key={session.id}
+                className={cn(
+                  "flex cursor-pointer flex-col rounded-2xl border-2 bg-white px-4 py-3 transition has-checked:border-magenta has-checked:bg-blush has-focus-visible:ring-4 has-focus-visible:ring-magenta/15",
+                  errors.sessionId ? "border-red-300" : "border-ink/10 hover:border-magenta/40",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="sessionId"
+                  value={session.id}
+                  required
+                  defaultChecked={values.sessionId === session.id}
+                  onChange={() => setSessionId(session.id)}
+                  className="sr-only"
+                />
+                <span className="text-sm font-bold">{session.label.split(" · ")[0]}</span>
+                <span className="text-sm text-muted">{session.label.split(" · ")[1] ?? session.label}</span>
+                {session.isFull && (
+                  <span className="mt-1 text-[11px] font-bold tracking-wide text-magenta uppercase">Lotada · fila de espera</span>
+                )}
+              </label>
+            ))}
+          </div>
+          {errors.sessionId && (
+            <p id="sessionId-error" className="mt-2 text-sm font-medium text-red-600">
+              {errors.sessionId}
+            </p>
+          )}
+        </fieldset>
+      )}
 
       <Field id="fullName" label="Nome completo" error={errors.fullName}>
         <Input
@@ -154,12 +215,14 @@ export function RegistrationForm({ eventSlug, cancellationWindowHours, waitlistM
       </div>
 
       <Button type="submit" size="lg" disabled={pending} className="w-full">
-        {pending ? "Enviando…" : waitlistMode ? "Entrar na fila de espera" : "Confirmar inscrição"}
+        {pending ? "Enviando…" : joiningWaitlist ? "Entrar na fila de espera" : "Confirmar inscrição"}
       </Button>
       <p className="text-center text-xs text-muted">
-        {waitlistMode
-          ? "Sem pagamento agora: se uma vaga abrir, avisamos pelo WhatsApp."
-          : "Na próxima etapa você envia o comprovante do Pix pelo WhatsApp."}
+        {joiningWaitlist
+          ? "Se uma vaga abrir, avisamos pelo WhatsApp."
+          : free
+            ? "Evento gratuito: é só confirmar a inscrição."
+            : "Na próxima etapa você envia o comprovante do Pix pelo WhatsApp."}
       </p>
     </form>
   );
