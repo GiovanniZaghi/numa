@@ -36,7 +36,7 @@ export function LocationSection({ event }: { event: Event }) {
               <span className="block text-muted">
                 {location.neighborhood}, {location.city} - {location.state}
               </span>
-              <span className="block text-sm text-muted">CEP {location.postalCode}</span>
+              {location.postalCode && <span className="block text-sm text-muted">CEP {location.postalCode}</span>}
             </span>
           </address>
 
