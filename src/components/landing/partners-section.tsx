@@ -4,7 +4,7 @@ import ecobagTag from "@/assets/photos/parceiros-ecobag-tag.jpg";
 import tagDetalhe from "@/assets/photos/parceiros-tag-detalhe.jpg";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { InstagramIcon, SparkleIcon } from "@/components/ui/icons";
+import { InstagramIcon, SparkleIcon, WhatsAppIcon } from "@/components/ui/icons";
 import type { Event, Partner } from "@/core/domain/entities/event";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -75,19 +75,38 @@ function PartnerCard({ partner }: { partner: Partner }) {
     </>
   );
 
+  const linkClass = cn(
+    cardClass,
+    "hover:-translate-y-1 hover:border-magenta/30 hover:shadow-lg hover:shadow-magenta/10 active:scale-[0.98]",
+  );
+  const iconClass =
+    "absolute top-3 right-3 size-4 shrink-0 text-ink/25 transition group-hover:text-magenta lg:static lg:size-5";
+
+  if (partner.whatsappGroup) {
+    return (
+      <a
+        href={partner.whatsappGroup}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Grupo de ${partner.name} no WhatsApp`}
+        className={linkClass}
+      >
+        {content}
+        <WhatsAppIcon className={iconClass} />
+      </a>
+    );
+  }
+
   if (!partner.instagram) return <div className={cardClass}>{content}</div>;
 
   return (
     <InstagramLink
       username={partner.instagram}
       aria-label={`${partner.name} no Instagram (@${partner.instagram})`}
-      className={cn(
-        cardClass,
-        "hover:-translate-y-1 hover:border-magenta/30 hover:shadow-lg hover:shadow-magenta/10 active:scale-[0.98]",
-      )}
+      className={linkClass}
     >
       {content}
-      <InstagramIcon className="absolute top-3 right-3 size-4 shrink-0 text-ink/25 transition group-hover:text-magenta lg:static lg:size-5" />
+      <InstagramIcon className={iconClass} />
     </InstagramLink>
   );
 }

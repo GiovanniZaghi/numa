@@ -10,7 +10,8 @@ export function LocationSection({ event }: { event: Event }) {
   const address = fullAddress(location);
   // Sem endereço completo não há mapa nem rotas para mostrar.
   if (!address) return null;
-  const query = encodeURIComponent(address);
+  // O nome do local junto ajuda o Maps a achar o ponto certo (ex.: parques sem número na rua).
+  const query = encodeURIComponent(`${location.venueName} - ${address}`);
 
   return (
     <section id="local" className="bg-blush py-24 md:py-32">

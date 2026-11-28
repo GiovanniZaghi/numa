@@ -7,21 +7,22 @@ const returningPartners = ["lirio.u", "useinfinisea", "lorecriative", "anformula
   (instagram) => numaExperiencia.partners.find((p) => p.instagram === instagram)!,
 );
 
-/**
- * Agenda de dezembro: domingo, 13/12. Gratuito, fecha o desafio dos 21 dias.
- * Horário e parque ainda não definidos: ajustar `startsAt`, `timeToBeConfirmed` e `location` quando confirmar.
- */
+/** Agenda de dezembro: domingo, 13/12, às 7h30 no Parque Max Feffer. Gratuito, fecha o desafio dos 21 dias. */
 export const numaConfraNoParque: Omit<Event, "payment" | "contact"> = {
   slug: "numa-confra-no-parque",
   name: "NUMA Confra no Parque",
   emoji: "🏆",
   organizer: "Numa Club",
   tagline: "O encerramento do desafio dos 21 dias: premiação das ganhadoras, parceiros e muito mais, ao ar livre.",
-  startsAt: new Date("2026-12-13T00:00:00-03:00"),
+  startsAt: new Date("2026-12-13T07:30:00-03:00"),
   endsAt: null,
-  timeToBeConfirmed: true,
   location: {
-    venueName: "Parque (local a confirmar)",
+    venueName: "Parque Max Feffer",
+    street: "Av. Sen. Roberto Simonsen",
+    neighborhood: "Jardim Imperador",
+    city: "Suzano",
+    state: "SP",
+    region: "Alto Tietê",
   },
   price: money(0),
   capacity: null,
@@ -67,10 +68,10 @@ export const numaConfraNoParque: Omit<Event, "payment" | "contact"> = {
   schedule: [],
   inclusions: ["Premiação das ganhadoras do desafio", "Encontro com os parceiros Numa", "Entrada gratuita"],
   partners: [
-    { name: "Mari Velas", category: "Velas" },
-    { name: "Sabrina Panelas", category: "Panelas" },
-    { name: "Juliana Beauty", category: "Beleza" },
-    { name: "Taine", category: "Óleos essenciais" },
+    { name: "Mari Velas", category: "Velas", instagram: "natvaessence" },
+    { name: "Sabrina Panelas", category: "Panelas", whatsappGroup: "https://chat.whatsapp.com/K2NdTv1EY4HL7Cx8i4uWZi" },
+    { name: "Juliana Beauty", category: "Beleza", instagram: "julianafa.beauty" },
+    { name: "Taine", category: "Óleos essenciais", instagram: "taine.spacheco" },
     ...returningPartners,
   ],
   dressCode: [],
@@ -81,7 +82,8 @@ export const numaConfraNoParque: Omit<Event, "payment" | "contact"> = {
     },
     {
       question: "Onde e em que horário?",
-      answer: "O parque e o horário serão confirmados em breve, aqui no site e no Instagram @numa.club__.",
+      answer:
+        "No Parque Max Feffer, em Suzano (SP), às 7h30 da manhã. Veja o mapa e as rotas na seção \"Local\" desta página.",
     },
     {
       question: "Quem pode participar?",

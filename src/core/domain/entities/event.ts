@@ -14,6 +14,8 @@ export interface Partner {
   readonly category: string;
   /** Usuário do Instagram, sem "@". */
   readonly instagram?: string;
+  /** Link de convite de um grupo do WhatsApp, para parceiros sem Instagram. */
+  readonly whatsappGroup?: string;
   /** Caminho do logo (foto de perfil). Sem logo, a UI mostra as iniciais. */
   readonly logoUrl?: string;
 }

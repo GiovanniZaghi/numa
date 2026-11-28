@@ -2,10 +2,7 @@ import type { Event } from "@/core/domain/entities/event";
 import { money } from "@/core/domain/value-objects/money";
 import { numaHyrox } from "./numa-hyrox";
 
-/**
- * Agenda de dezembro: sábado, 19/12. Mesmo formato da Edição Hyrox (treino misto, Arena Polux).
- * Horário ainda não definido: ajustar `startsAt` e `timeToBeConfirmed` quando confirmar.
- */
+/** Agenda de dezembro: sábado, 19/12, às 7h30. Mesmo formato da Edição Hyrox (treino misto, Arena Polux). */
 export const hyroxDeNatal: Omit<Event, "payment" | "contact"> = {
   ...numaHyrox,
   slug: "hyrox-de-natal",
@@ -13,9 +10,8 @@ export const hyroxDeNatal: Omit<Event, "payment" | "contact"> = {
   edition: undefined,
   emoji: "🎅",
   tagline: "Fechando o ano com o treino mais intenso da agenda: Hyrox misto, comunidade e clima de Natal.",
-  startsAt: new Date("2026-12-19T00:00:00-03:00"),
+  startsAt: new Date("2026-12-19T07:30:00-03:00"),
   endsAt: null,
-  timeToBeConfirmed: true,
   price: money(2000),
   capacity: 40,
   manifestoNote: {
@@ -60,7 +56,7 @@ export const hyroxDeNatal: Omit<Event, "payment" | "contact"> = {
       ? {
           ...item,
           answer:
-            "Na Arena Polux: Rua Benjamin Constant, 1733 – Jardim Carlos Cooper, Suzano (SP). O horário será confirmado em breve.",
+            "Na Arena Polux: Rua Benjamin Constant, 1733 – Jardim Carlos Cooper, Suzano (SP), às 7h30 da manhã. Veja o mapa e as rotas na seção \"Local\" desta página.",
         }
       : item,
   ),
