@@ -12,8 +12,9 @@ export const hyroxDeNatal: Omit<Event, "payment" | "contact"> = {
   tagline: "Fechando o ano com o treino mais intenso da agenda: Hyrox misto, comunidade e clima de Natal.",
   startsAt: new Date("2026-12-19T07:30:00-03:00"),
   endsAt: null,
-  price: money(2000),
+  price: money(2990),
   capacity: 40,
+  asksTrainingExperience: true,
   manifestoNote: {
     label: "Treino misto",
     text: "O Hyrox de Natal é aberto para homens e mulheres. Traga quem treina com você!",

@@ -1,6 +1,6 @@
 import type { ConfirmationChannel } from "@/core/application/ports/confirmation-channel";
 import { isFree, type Event } from "@/core/domain/entities/event";
-import { registrationProtocol, type Registration } from "@/core/domain/entities/registration";
+import { registrationProtocol, trainingExperienceLabels, type Registration } from "@/core/domain/entities/registration";
 import { formatPhone } from "@/core/domain/value-objects/phone";
 
 export class WhatsAppConfirmationChannel implements ConfirmationChannel {
@@ -14,6 +14,9 @@ export class WhatsAppConfirmationChannel implements ConfirmationChannel {
       `*WhatsApp:* ${formatPhone(registration.whatsapp)}`,
       `*Contato de emergência:* ${registration.emergencyContact}`,
       ...(session ? [`*Turma:* ${session.label}`] : []),
+      ...(registration.trainedBefore
+        ? [`*Já treinou antes:* ${trainingExperienceLabels[registration.trainedBefore]}`]
+        : []),
     ];
     const protocol = `Protocolo: ${registrationProtocol(registration)}`;
 

@@ -10,6 +10,8 @@ export const registrations = pgTable(
     fullName: text("full_name").notNull(),
     whatsapp: text("whatsapp").notNull(),
     emergencyContact: text("emergency_contact").notNull(),
+    /** "Já treinou antes?": yes | no | never (só nos eventos que perguntam). */
+    trainedBefore: text("trained_before"),
     imageConsent: boolean("image_consent").notNull(),
     cancellationPolicyAccepted: boolean("cancellation_policy_accepted").notNull(),
     /** Inscrição feita depois de esgotar as vagas: aguarda na fila de espera. */

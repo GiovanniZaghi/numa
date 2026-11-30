@@ -1,6 +1,10 @@
 import { DomainError } from "../errors";
 import { createPhone, type Phone } from "../value-objects/phone";
 
+/** Resposta para "Já treinou antes?". */
+export const trainingExperienceLabels = { yes: "Sim", no: "Não", never: "Nunca" } as const;
+export type TrainingExperience = keyof typeof trainingExperienceLabels;
+
 export interface Registration {
   readonly id: string;
   readonly eventSlug: string;
@@ -9,6 +13,8 @@ export interface Registration {
   readonly fullName: string;
   readonly whatsapp: Phone;
   readonly emergencyContact: string;
+  /** Só nos eventos que fazem a pergunta. */
+  readonly trainedBefore: TrainingExperience | null;
   readonly imageConsent: true;
   readonly cancellationPolicyAccepted: true;
   /** Feita depois de esgotar as vagas: não ocupa vaga, aguarda na fila de espera. */
@@ -25,6 +31,7 @@ export interface CreateRegistrationProps {
   fullName: string;
   whatsapp: string;
   emergencyContact: string;
+  trainedBefore?: TrainingExperience | null;
   imageConsent: boolean;
   cancellationPolicyAccepted: boolean;
 }
@@ -54,6 +61,7 @@ export function createRegistration(
     fullName,
     whatsapp: createPhone(props.whatsapp, "whatsapp"),
     emergencyContact: props.emergencyContact.trim(),
+    trainedBefore: props.trainedBefore ?? null,
     imageConsent: true,
     cancellationPolicyAccepted: true,
     waitlisted: false,

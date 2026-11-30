@@ -92,6 +92,7 @@ export function RegistrationSection({ event, availability, open }: RegistrationS
                 waitlistMode={isFull}
                 free={free}
                 sessions={sessions}
+                asksTrainingExperience={event.asksTrainingExperience}
               />
             ) : (
               <div className="py-10 text-center">

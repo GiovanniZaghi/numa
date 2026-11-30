@@ -11,6 +11,7 @@ export type RegistrationField =
   | "fullName"
   | "whatsapp"
   | "emergencyContact"
+  | "trainedBefore"
   | "imageConsent"
   | "cancellationPolicyAccepted";
 
@@ -40,6 +41,7 @@ export async function registerAttendeeAction(
     fullName: raw.fullName,
     whatsapp: raw.whatsapp,
     emergencyContact: raw.emergencyContact,
+    trainedBefore: raw.trainedBefore,
     imageConsent: raw.imageConsent,
     cancellationPolicyAccepted: raw.cancellationPolicyAccepted,
   };

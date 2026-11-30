@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { CheckIcon, ClockIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
+import { trainingExperienceLabels } from "@/core/domain/entities/registration";
 import { cn } from "@/lib/utils";
 import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -33,6 +34,8 @@ interface RegistrationFormProps {
   free?: boolean;
   /** Turmas para escolher (vazio quando o evento não tem turmas). */
   sessions?: readonly SessionOption[];
+  /** Pergunta "Já treinou antes?". */
+  asksTrainingExperience?: boolean;
 }
 
 export interface SessionOption {
@@ -47,6 +50,7 @@ export function RegistrationForm({
   waitlistMode = false,
   free = false,
   sessions = [],
+  asksTrainingExperience = false,
 }: RegistrationFormProps) {
   const [state, formAction, pending] = useActionState(registerAttendeeAction, initialState);
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -198,6 +202,38 @@ export function RegistrationForm({
           />
         </Field>
       </div>
+
+      {asksTrainingExperience && (
+        <fieldset aria-describedby={errors.trainedBefore ? "trainedBefore-error" : undefined}>
+          <legend className="mb-2 text-sm font-semibold">Já treinou antes?</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {Object.entries(trainingExperienceLabels).map(([value, label]) => (
+              <label
+                key={value}
+                className={cn(
+                  "flex h-12 cursor-pointer items-center justify-center rounded-2xl border-2 bg-white text-sm font-semibold transition has-checked:border-magenta has-checked:bg-blush has-checked:text-magenta has-focus-visible:ring-4 has-focus-visible:ring-magenta/15",
+                  errors.trainedBefore ? "border-red-300" : "border-ink/10 hover:border-magenta/40",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="trainedBefore"
+                  value={value}
+                  required
+                  defaultChecked={values.trainedBefore === value}
+                  className="sr-only"
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          {errors.trainedBefore && (
+            <p id="trainedBefore-error" className="mt-2 text-sm font-medium text-red-600">
+              {errors.trainedBefore}
+            </p>
+          )}
+        </fieldset>
+      )}
 
       <div className="space-y-4 rounded-2xl bg-blush/60 p-5">
         <Checkbox id="imageConsent" name="imageConsent" defaultChecked={!!values.imageConsent} error={errors.imageConsent}>

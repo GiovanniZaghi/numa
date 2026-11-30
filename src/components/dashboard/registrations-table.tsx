@@ -1,4 +1,4 @@
-import { registrationProtocol, type Registration } from "@/core/domain/entities/registration";
+import { registrationProtocol, trainingExperienceLabels, type Registration } from "@/core/domain/entities/registration";
 import { formatPhone } from "@/core/domain/value-objects/phone";
 import { formatDateTime } from "@/lib/format";
 import { DeleteRegistrationButton } from "./delete-registration-button";
@@ -64,9 +64,18 @@ export function RegistrationsTable({ registrations, sessionLabels = {} }: Regist
                     )}
                   </p>
                   <p className="mt-0.5 font-mono text-xs text-muted">#{protocol}</p>
-                  {r.sessionId && (
-                    <p className="mt-1 inline-flex rounded-full bg-blush px-2 py-0.5 text-xs font-semibold text-magenta">
-                      {sessionLabels[r.sessionId] ?? r.sessionId}
+                  {(r.sessionId || r.trainedBefore) && (
+                    <p className="mt-1 flex flex-wrap gap-1.5">
+                      {r.sessionId && (
+                        <span className="rounded-full bg-blush px-2 py-0.5 text-xs font-semibold text-magenta">
+                          {sessionLabels[r.sessionId] ?? r.sessionId}
+                        </span>
+                      )}
+                      {r.trainedBefore && (
+                        <span className="rounded-full bg-ink/5 px-2 py-0.5 text-xs font-semibold text-ink/70">
+                          Já treinou: {trainingExperienceLabels[r.trainedBefore]}
+                        </span>
+                      )}
                     </p>
                   )}
                 </td>

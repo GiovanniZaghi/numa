@@ -100,6 +100,8 @@ export interface Event {
   readonly capacity: number | null;
   /** Com turmas, cada uma tem seu limite de vagas e a participante escolhe a dela. */
   readonly sessions?: readonly EventSession[];
+  /** O formulário pergunta se a pessoa já treinou antes (resposta obrigatória). */
+  readonly asksTrainingExperience?: boolean;
   /** Texto dos botões de inscrição (padrão: "Garantir minha vaga"). */
   readonly ctaLabel?: string;
   readonly payment: PaymentInfo;

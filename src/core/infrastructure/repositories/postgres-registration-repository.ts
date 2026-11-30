@@ -4,7 +4,7 @@ import type {
   RegistrationQuery,
   RegistrationRepository,
 } from "@/core/application/ports/registration-repository";
-import { shouldWaitlist, type Registration } from "@/core/domain/entities/registration";
+import { shouldWaitlist, type Registration, type TrainingExperience } from "@/core/domain/entities/registration";
 import type { Phone } from "@/core/domain/value-objects/phone";
 import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "../database/client";
@@ -18,6 +18,7 @@ function toEntity(row: RegistrationRow): Registration {
     fullName: row.fullName,
     whatsapp: row.whatsapp as Phone,
     emergencyContact: row.emergencyContact,
+    trainedBefore: row.trainedBefore as TrainingExperience | null,
     imageConsent: true,
     cancellationPolicyAccepted: true,
     waitlisted: row.waitlisted,
@@ -35,6 +36,7 @@ function toRow(registration: Registration) {
     fullName: registration.fullName,
     whatsapp: registration.whatsapp,
     emergencyContact: registration.emergencyContact,
+    trainedBefore: registration.trainedBefore,
     imageConsent: registration.imageConsent,
     cancellationPolicyAccepted: registration.cancellationPolicyAccepted,
     waitlisted: registration.waitlisted,

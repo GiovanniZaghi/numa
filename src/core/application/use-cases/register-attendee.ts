@@ -1,6 +1,6 @@
 import { isRegistrationOpen, resolveSession } from "@/core/domain/entities/event";
 import { createRegistration } from "@/core/domain/entities/registration";
-import { EventNotFoundError, RegistrationClosedError } from "@/core/domain/errors";
+import { DomainError, EventNotFoundError, RegistrationClosedError } from "@/core/domain/errors";
 import type { RegisterAttendeeDTO, RegisterAttendeeOutput } from "../dtos/register-attendee.dto";
 import type { ConfirmationChannel } from "../ports/confirmation-channel";
 import type { EventRepository } from "../ports/event-repository";
@@ -24,7 +24,17 @@ export class RegisterAttendeeUseCase {
     if (!isRegistrationOpen(event, now)) throw new RegistrationClosedError();
 
     const session = resolveSession(event, input.sessionId);
-    const draft = createRegistration({ ...input, sessionId: session?.id ?? null }, { id: this.ids.next(), now });
+    if (event.asksTrainingExperience && !input.trainedBefore) {
+      throw new DomainError("Conta pra gente se você já treinou antes.", "trainedBefore");
+    }
+    const draft = createRegistration(
+      {
+        ...input,
+        sessionId: session?.id ?? null,
+        trainedBefore: event.asksTrainingExperience ? input.trainedBefore : null,
+      },
+      { id: this.ids.next(), now },
+    );
     const capacity = session ? session.capacity : event.capacity;
     const { registration, waitlistPosition } = await this.registrations.saveWithinCapacity(draft, capacity);
 

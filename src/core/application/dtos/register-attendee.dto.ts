@@ -19,6 +19,10 @@ export const registerAttendeeSchema = z.object({
     .trim()
     .min(8, "Informe nome e telefone de um contato.")
     .max(120),
+  trainedBefore: z
+    .enum(["yes", "no", "never"])
+    .optional()
+    .transform((value) => value ?? null),
   imageConsent: checkbox,
   cancellationPolicyAccepted: checkbox,
 });

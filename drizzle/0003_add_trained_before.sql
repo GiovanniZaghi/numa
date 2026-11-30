@@ -1,0 +1,1 @@
+ALTER TABLE "registrations" ADD COLUMN "trained_before" text;

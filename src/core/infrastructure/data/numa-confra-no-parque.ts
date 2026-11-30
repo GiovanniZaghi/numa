@@ -27,6 +27,7 @@ export const numaConfraNoParque: Omit<Event, "payment" | "contact"> = {
   price: money(0),
   capacity: null,
   ctaLabel: "Quero participar",
+  asksTrainingExperience: true,
   cancellationWindowHours: 24,
   manifesto: numaExperiencia.manifesto,
   manifestoNote: {

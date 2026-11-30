@@ -3,7 +3,7 @@ import type {
   PaidRegistrationsReportRenderer,
 } from "@/core/application/ports/report-renderer";
 import { isFree } from "@/core/domain/entities/event";
-import { registrationProtocol, type Registration } from "@/core/domain/entities/registration";
+import { registrationProtocol, trainingExperienceLabels, type Registration } from "@/core/domain/entities/registration";
 import { formatPhone } from "@/core/domain/value-objects/phone";
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
@@ -32,6 +32,7 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
     const free = isFree(event);
     const sessions = event.sessions ?? [];
     const sessionLabel = (r: Registration) => sessions.find((s) => s.id === r.sessionId)?.label ?? "—";
+    const asks = event.asksTrainingExperience === true;
 
     // Cabeçalho
     doc.setFillColor(...MAGENTA);
@@ -70,6 +71,7 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
           "Contato de emergência",
           "Protocolo",
           ...(sessions.length ? ["Turma"] : []),
+          ...(asks ? ["Já treinou?"] : []),
           "Inscrição",
           ...(free ? [] : ["Pagamento"]),
         ],
@@ -81,6 +83,7 @@ export class JsPdfPaidRegistrationsReport implements PaidRegistrationsReportRend
         r.emergencyContact,
         registrationProtocol(r),
         ...(sessions.length ? [sessionLabel(r)] : []),
+        ...(asks ? [r.trainedBefore ? trainingExperienceLabels[r.trainedBefore] : "—"] : []),
         dateTime(r.createdAt),
         ...(free ? [] : [r.paidAt ? dateTime(r.paidAt) : "—"]),
       ]),
