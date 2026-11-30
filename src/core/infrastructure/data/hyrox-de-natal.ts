@@ -13,8 +13,8 @@ export const hyroxDeNatal: Omit<Event, "payment" | "contact"> = {
   startsAt: new Date("2026-12-19T07:30:00-03:00"),
   endsAt: null,
   price: money(2990),
-  capacity: 50,
-  // Bateu 50 inscritas, a inscrição fecha (sem fila de espera).
+  capacity: 40,
+  // Bateu 40 inscritas, a inscrição fecha (sem fila de espera).
   closesWhenFull: true,
   asksTrainingExperience: true,
   manifestoNote: {
