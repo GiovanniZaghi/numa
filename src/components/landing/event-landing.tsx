@@ -27,10 +27,12 @@ export function EventLanding({ agenda, event, availability }: EventLandingProps)
   const navigation = buildNavigation(event);
   const { isFull } = availability;
   const open = isRegistrationOpen(event);
+  // Evento sem fila de espera que lotou: inscrição trancada.
+  const soldOut = isFull && !!event.closesWhenFull;
 
   return (
     <>
-      <SiteHeader navigation={navigation} isFull={isFull} />
+      <SiteHeader navigation={navigation} isFull={isFull && !soldOut} />
       <main>
         <AgendaHero agenda={agenda} selected={event} />
         <ManifestoSection event={event} />
@@ -38,12 +40,12 @@ export function EventLanding({ agenda, event, availability }: EventLandingProps)
         <ScheduleSection event={event} />
         <PartnersSection event={event} />
         <DressCodeSection event={event} />
-        <RegistrationSection event={event} availability={availability} open={open} />
+        <RegistrationSection event={event} availability={availability} open={open} soldOut={soldOut} />
         <LocationSection event={event} />
         <FaqSection event={event} />
       </main>
       <SiteFooter navigation={navigation} />
-      {open && <MobileCta price={formatPrice(event.price)} isFull={isFull} />}
+      {open && !soldOut && <MobileCta price={formatPrice(event.price)} isFull={isFull} />}
       <EventJsonLd event={event} isFull={isFull} />
     </>
   );
@@ -73,6 +75,13 @@ function EventJsonLd({ event, isFull }: { event: Event; isFull: boolean }) {
         postalCode: event.location.postalCode,
         addressCountry: "BR",
       },
+      ...(event.location.coordinates && {
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: event.location.coordinates.lat,
+          longitude: event.location.coordinates.lng,
+        },
+      }),
     },
     organizer: { "@type": "Organization", name: event.organizer },
     offers: {

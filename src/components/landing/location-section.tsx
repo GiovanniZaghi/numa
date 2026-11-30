@@ -10,8 +10,10 @@ export function LocationSection({ event }: { event: Event }) {
   const address = fullAddress(location);
   // Sem endereço completo não há mapa nem rotas para mostrar.
   if (!address) return null;
-  // O nome do local junto ajuda o Maps a achar o ponto certo (ex.: parques sem número na rua).
-  const query = encodeURIComponent(`${location.venueName} - ${address}`);
+  // Com coordenadas, o mapa cai no pin exato; senão, o nome do local ajuda o Maps a achar o ponto certo.
+  const point = location.coordinates && `${location.coordinates.lat},${location.coordinates.lng}`;
+  const query = encodeURIComponent(point || `${location.venueName} - ${address}`);
+  const waze = point ? `ll=${query}` : `q=${query}`;
 
   return (
     <section id="local" className="bg-blush py-24 md:py-32">
@@ -51,7 +53,7 @@ export function LocationSection({ event }: { event: Event }) {
               <ArrowRightIcon className="size-4 transition group-hover:translate-x-1" />
             </a>
             <a
-              href={`https://waze.com/ul?q=${query}&navigate=yes`}
+              href={`https://waze.com/ul?${waze}&navigate=yes`}
               target="_blank"
               rel="noreferrer"
               className={buttonVariants({ variant: "ghost", className: "border border-magenta/30 text-magenta" })}

@@ -22,6 +22,13 @@ export class RegistrationNotFoundError extends DomainError {
   }
 }
 
+export class SoldOutError extends DomainError {
+  constructor() {
+    super("As vagas esgotaram e as inscrições foram encerradas.");
+    this.name = "SoldOutError";
+  }
+}
+
 export class RegistrationClosedError extends DomainError {
   constructor() {
     super("As inscrições para este evento estão encerradas.");

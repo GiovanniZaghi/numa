@@ -1,6 +1,6 @@
 import { isRegistrationOpen, resolveSession } from "@/core/domain/entities/event";
 import { createRegistration } from "@/core/domain/entities/registration";
-import { DomainError, EventNotFoundError, RegistrationClosedError } from "@/core/domain/errors";
+import { DomainError, EventNotFoundError, RegistrationClosedError, SoldOutError } from "@/core/domain/errors";
 import type { RegisterAttendeeDTO, RegisterAttendeeOutput } from "../dtos/register-attendee.dto";
 import type { ConfirmationChannel } from "../ports/confirmation-channel";
 import type { EventRepository } from "../ports/event-repository";
@@ -36,7 +36,11 @@ export class RegisterAttendeeUseCase {
       { id: this.ids.next(), now },
     );
     const capacity = session ? session.capacity : event.capacity;
-    const { registration, waitlistPosition } = await this.registrations.saveWithinCapacity(draft, capacity);
+    const reservation = await this.registrations.saveWithinCapacity(draft, capacity, {
+      waitlist: !event.closesWhenFull,
+    });
+    if (!reservation) throw new SoldOutError();
+    const { registration, waitlistPosition } = reservation;
 
     return {
       registrationId: registration.id,

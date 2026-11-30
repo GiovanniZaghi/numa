@@ -18,9 +18,11 @@ interface RegistrationSectionProps {
   availability: EventAvailability;
   /** false depois do início do evento: o formulário dá lugar ao aviso de encerramento. */
   open: boolean;
+  /** Lotou e o evento não tem fila de espera: o formulário some. */
+  soldOut?: boolean;
 }
 
-export function RegistrationSection({ event, availability, open }: RegistrationSectionProps) {
+export function RegistrationSection({ event, availability, open, soldOut = false }: RegistrationSectionProps) {
   const { isFull } = availability;
   const free = isFree(event);
   const sessions = (event.sessions ?? []).map((session) => ({
@@ -42,7 +44,13 @@ export function RegistrationSection({ event, availability, open }: RegistrationS
             eyebrow={!open ? "Inscrições encerradas" : isFull ? "Vagas esgotadas" : "Inscrições abertas"}
             title={
               <>
-                {!open ? "Obrigada a todas que vieram ao" : isFull ? "Entre na fila de espera do" : "Garanta sua vaga no"}
+                {!open
+                  ? "Obrigada a todas que vieram ao"
+                  : soldOut
+                    ? "As vagas acabaram para o"
+                    : isFull
+                      ? "Entre na fila de espera do"
+                      : "Garanta sua vaga no"}
                 <span className="mt-3 block text-5xl md:text-6xl">
                   {event.name} {event.emoji}
                 </span>
@@ -51,7 +59,7 @@ export function RegistrationSection({ event, availability, open }: RegistrationS
             }
           />
 
-          {open && isFull && (
+          {open && isFull && !soldOut && (
             <div className="mt-8 flex gap-4 rounded-3xl border border-petal/30 bg-white/10 p-5 backdrop-blur-sm">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-petal/20 text-petal">
                 <ClockIcon className="size-6" />
@@ -85,7 +93,15 @@ export function RegistrationSection({ event, availability, open }: RegistrationS
 
         <Reveal delay={150}>
           <div className="rounded-[2.5rem] bg-cream p-6 text-ink shadow-2xl shadow-black/30 sm:p-10">
-            {open ? (
+            {open && soldOut ? (
+              <div className="py-10 text-center">
+                <h3 className="text-3xl font-semibold">Vagas esgotadas</h3>
+                <p className="mx-auto mt-3 max-w-sm leading-relaxed text-muted">
+                  As vagas foram preenchidas e as inscrições estão encerradas. Obrigada pelo carinho! Veja os outros
+                  encontros da agenda no topo da página. 💗
+                </p>
+              </div>
+            ) : open ? (
               <RegistrationForm
                 eventSlug={event.slug}
                 cancellationWindowHours={event.cancellationWindowHours}

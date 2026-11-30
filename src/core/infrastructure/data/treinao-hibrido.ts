@@ -10,7 +10,7 @@ const session = (id: string, label: string, start: string, end: string) => ({
   capacity: 6,
 });
 
-/** Agenda de dezembro: sábado, 05/12, a partir das 7h30. Gratuito, em 3 turmas de 6 pessoas, com ação voluntária opcional. */
+/** Agenda de dezembro: sábado, 05/12, a partir das 8h. Gratuito, em 3 turmas de 6 pessoas, com ação voluntária opcional. */
 export const treinaoHibrido: Omit<Event, "payment" | "contact"> = {
   slug: "treinao-hibrido",
   name: "Treinão Híbrido + Ação Voluntária",
@@ -18,20 +18,24 @@ export const treinaoHibrido: Omit<Event, "payment" | "contact"> = {
   organizer: "Numa Club",
   tagline:
     "Uma manhã de treino híbrido em turmas pequenas, para conhecer o Studio, reunir a galera e ainda espalhar o espírito de Natal.",
-  startsAt: new Date("2026-12-05T07:30:00-03:00"),
-  endsAt: new Date("2026-12-05T10:10:00-03:00"),
+  startsAt: new Date("2026-12-05T08:00:00-03:00"),
+  endsAt: new Date("2026-12-05T10:40:00-03:00"),
   location: {
     venueName: "Estúdio AE Carvalho",
+    street: "Rua Visconde de Aguiar Toledo",
+    neighborhood: "Jardim Medina",
     city: "Poá",
     state: "SP",
     region: "Alto Tietê",
+    // Pin do "Centro de Treinamento Físico Carvalho" no Google Maps.
+    coordinates: { lat: -23.5148215, lng: -46.3468894 },
   },
   price: money(0),
   capacity: 18,
   sessions: [
-    session("turma-1", "1ª turma · 7h30 às 8h10", "07:30", "08:10"),
-    session("turma-2", "2ª turma · 8h30 às 9h10", "08:30", "09:10"),
-    session("turma-3", "3ª turma · 9h30 às 10h10", "09:30", "10:10"),
+    session("turma-1", "1ª turma · 8h às 8h40", "08:00", "08:40"),
+    session("turma-2", "2ª turma · 9h às 9h40", "09:00", "09:40"),
+    session("turma-3", "3ª turma · 10h às 10h40", "10:00", "10:40"),
   ],
   ctaLabel: "Escolher minha turma",
   asksTrainingExperience: true,
@@ -60,7 +64,7 @@ export const treinaoHibrido: Omit<Event, "payment" | "contact"> = {
     {
       emoji: "🏋️‍♀️",
       title: "3 turmas, 6 vagas cada",
-      description: "Escolha o seu horário: 7h30, 8h30 ou 9h30. Cada aula dura 40 minutos.",
+      description: "Escolha o seu horário: 8h, 9h ou 10h. Cada aula dura 40 minutos.",
     },
     {
       emoji: "🎄",
@@ -75,9 +79,9 @@ export const treinaoHibrido: Omit<Event, "payment" | "contact"> = {
   ],
   // Cada turma aparece na programação.
   schedule: [
-    { time: "07:30", title: "1ª turma", description: "Das 7h30 às 8h10." },
-    { time: "08:30", title: "2ª turma", description: "Das 8h30 às 9h10." },
-    { time: "09:30", title: "3ª turma", description: "Das 9h30 às 10h10." },
+    { time: "08:00", title: "1ª turma", description: "Das 8h às 8h40." },
+    { time: "09:00", title: "2ª turma", description: "Das 9h às 9h40." },
+    { time: "10:00", title: "3ª turma", description: "Das 10h às 10h40." },
   ],
   inclusions: [
     "Aula de treino híbrido de 40 minutos",
@@ -94,7 +98,7 @@ export const treinaoHibrido: Omit<Event, "payment" | "contact"> = {
     {
       question: "Como funcionam as turmas?",
       answer:
-        "São 3 turmas de 6 pessoas: 7h30 às 8h10, 8h30 às 9h10 e 9h30 às 10h10. Entre uma aula e outra há 20 minutos de intervalo para organização. Se a sua turma lotar, você entra na fila de espera dela.",
+        "São 3 turmas de 6 pessoas: 8h às 8h40, 9h às 9h40 e 10h às 10h40. Entre uma aula e outra há 20 minutos de intervalo para organização. Se a sua turma lotar, você entra na fila de espera dela.",
     },
     {
       question: "O que eu devo levar?",
@@ -103,7 +107,8 @@ export const treinaoHibrido: Omit<Event, "payment" | "contact"> = {
     },
     {
       question: "Onde será?",
-      answer: "No Estúdio AE Carvalho, em Poá (SP).",
+      answer:
+        "No Estúdio AE Carvalho: Rua Visconde de Aguiar Toledo, Jardim Medina, Poá (SP). Veja o mapa e as rotas na seção \"Local\" desta página.",
     },
   ],
 };

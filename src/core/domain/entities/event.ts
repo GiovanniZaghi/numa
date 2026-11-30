@@ -46,6 +46,8 @@ export interface EventLocation {
   readonly state?: string;
   readonly postalCode?: string;
   readonly region?: string;
+  /** Ponto exato no mapa (lat/lng). Quando existe, o mapa e as rotas usam ele em vez do endereço. */
+  readonly coordinates?: { readonly lat: number; readonly lng: number };
 }
 
 /** Destaque do que acontece no evento (ex.: modalidade, atrações). */
@@ -98,6 +100,8 @@ export interface Event {
   readonly price: Money;
   /** Total de vagas (null = sem limite); depois disso as inscrições vão para a fila de espera. */
   readonly capacity: number | null;
+  /** Ao bater a capacidade, a inscrição fecha de vez (sem fila de espera). */
+  readonly closesWhenFull?: boolean;
   /** Com turmas, cada uma tem seu limite de vagas e a participante escolhe a dela. */
   readonly sessions?: readonly EventSession[];
   /** O formulário pergunta se a pessoa já treinou antes (resposta obrigatória). */

@@ -49,7 +49,11 @@ function toRow(registration: Registration) {
 export class PostgresRegistrationRepository implements RegistrationRepository {
   constructor(private readonly db: () => Database) {}
 
-  async saveWithinCapacity(draft: Registration, capacity: number | null): Promise<CapacityReservation> {
+  async saveWithinCapacity(
+    draft: Registration,
+    capacity: number | null,
+    { waitlist = true }: { waitlist?: boolean } = {},
+  ): Promise<CapacityReservation | null> {
     // Com turma, vagas e fila são contadas só dentro dela.
     const scope = draft.sessionId
       ? and(eq(registrations.eventSlug, draft.eventSlug), eq(registrations.sessionId, draft.sessionId))
@@ -65,7 +69,10 @@ export class PostgresRegistrationRepository implements RegistrationRepository {
         .from(registrations)
         .where(and(scope, eq(registrations.waitlisted, false)));
 
-      const registration: Registration = { ...draft, waitlisted: shouldWaitlist(confirmed, capacity) };
+      const full = shouldWaitlist(confirmed, capacity);
+      // Sem fila de espera: lotou, não grava nada.
+      if (full && !waitlist) return null;
+      const registration: Registration = { ...draft, waitlisted: full };
       await tx.insert(registrations).values(toRow(registration));
 
       if (!registration.waitlisted) return { registration, waitlistPosition: null };

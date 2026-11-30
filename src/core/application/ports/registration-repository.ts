@@ -32,8 +32,13 @@ export interface RegistrationRepository {
   /**
    * Grava a inscrição decidindo, de forma atômica, se ela ocupa vaga ou vai para a fila
    * (evita passar da capacidade com inscrições simultâneas). Com turma, a capacidade é a da turma.
+   * Com `waitlist: false`, nada é gravado quando está lotado e o retorno é null.
    */
-  saveWithinCapacity(registration: Registration, capacity: number | null): Promise<CapacityReservation>;
+  saveWithinCapacity(
+    registration: Registration,
+    capacity: number | null,
+    options?: { waitlist?: boolean },
+  ): Promise<CapacityReservation | null>;
   update(registration: Registration): Promise<void>;
   delete(id: string): Promise<void>;
   findById(id: string): Promise<Registration | null>;
